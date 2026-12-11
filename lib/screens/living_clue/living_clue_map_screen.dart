@@ -951,6 +951,9 @@ class _LivingClueMapScreenState extends State<LivingClueMapScreen>
                             _controller.sonarCenter.value = point;
                           },
                           onMapEvent: (event) {
+                            _environmentalController.updateZoom(
+                              event.camera.zoom,
+                            );
                             if (event is MapEventMoveEnd) {
                               _fauna.updateViewport(
                                 _mapController.camera.zoom,
@@ -1004,7 +1007,7 @@ class _LivingClueMapScreenState extends State<LivingClueMapScreen>
                               userAgentPackageName:
                                   'com.br.spotecnologia.uniusp_app',
                             ),
-                          ..._environmentalController.activeLayers.map(
+                          ..._environmentalController.visibleLayers.map(
                             (layer) => Opacity(
                               key: ValueKey('environmental-${layer.id}'),
                               opacity:
@@ -1397,7 +1400,7 @@ class _LivingClueMapScreenState extends State<LivingClueMapScreen>
                               title: Text(layer.name),
                               subtitle: Text(
                                 layer.available
-                                    ? layer.description
+                                    ? controller.layerDescription(layer)
                                     : 'Camada temporariamente indisponível',
                               ),
                               childrenPadding: const EdgeInsets.fromLTRB(
@@ -1479,7 +1482,7 @@ class _LivingClueMapScreenState extends State<LivingClueMapScreen>
               title: Text(layer.name),
               subtitle: Text(
                 layer.available
-                    ? layer.description
+                    ? controller.layerDescription(layer)
                     : 'Configure a credencial Esri para habilitar',
               ),
             ),
