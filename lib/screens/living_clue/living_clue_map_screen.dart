@@ -1,3 +1,4 @@
+import 'package:unisinos_usp_app/widgets/environmental_layer_notice.dart';
 import 'package:unisinos_usp_app/controllers/living_clue/fauna_map_controller.dart';
 import 'package:unisinos_usp_app/widgets/fauna_nearby.dart';
 import 'package:unisinos_usp_app/webclients/fauna_webclient.dart';
@@ -57,6 +58,15 @@ class _LivingClueMapScreenState extends State<LivingClueMapScreen>
   );
   void _onFaunaChanged() {
     if (mounted) setState(() {});
+  }
+
+  void _toggleFauna(bool enabled) {
+    if (!_environmentalController.trySelectFauna(enabled)) return;
+    _fauna.toggle(
+      enabled,
+      _mapController.camera.zoom,
+      _mapController.camera.visibleBounds,
+    );
   }
 
   final TextEditingController _searchController = TextEditingController();
@@ -129,6 +139,7 @@ class _LivingClueMapScreenState extends State<LivingClueMapScreen>
         _contextProvider,
       );
     }
+    _environmentalController.trySelectFauna(false);
     _fauna.removeListener(_onFaunaChanged);
     _fauna.dispose();
     _searchDebounce?.cancel();
@@ -1124,6 +1135,15 @@ class _LivingClueMapScreenState extends State<LivingClueMapScreen>
                         child: _buildZoomControl(),
                       ),
                       Positioned(
+                        top: 12,
+                        left: 12,
+                        right: 64,
+                        child: EnvironmentalLayerNotice(
+                          controller: _environmentalController,
+                          showCount: false,
+                        ),
+                      ),
+                      Positioned(
                         top: 136,
                         right: 12,
                         child: Material(
@@ -1138,12 +1158,10 @@ class _LivingClueMapScreenState extends State<LivingClueMapScreen>
                             color: Colors.white,
                             tooltip: 'Camadas ambientais',
                             icon: Badge(
-                              isLabelVisible: _environmentalController
-                                  .activeLayers
-                                  .isNotEmpty,
+                              isLabelVisible:
+                                  _environmentalController.selectedCount > 0,
                               label: Text(
-                                _environmentalController.activeLayers.length
-                                    .toString(),
+                                '${_environmentalController.selectedCount}/2',
                               ),
                               child: const Icon(
                                 Icons.layers_outlined,
@@ -1319,6 +1337,7 @@ class _LivingClueMapScreenState extends State<LivingClueMapScreen>
                                   ? null
                                   : () {
                                       controller.disableAll();
+                                      controller.trySelectFauna(false);
                                       _fauna.toggle(
                                         false,
                                         _mapController.camera.zoom,
@@ -1331,6 +1350,7 @@ class _LivingClueMapScreenState extends State<LivingClueMapScreen>
                         ],
                       ),
                     ),
+                    EnvironmentalLayerNotice(controller: controller),
                     ListenableBuilder(
                       listenable: _fauna,
                       builder: (context, _) => SwitchListTile(
@@ -1343,11 +1363,7 @@ class _LivingClueMapScreenState extends State<LivingClueMapScreen>
                           color: Color(0xFF8CF2CD),
                         ),
                         value: _fauna.enabled,
-                        onChanged: (value) => _fauna.toggle(
-                          value,
-                          _mapController.camera.zoom,
-                          _mapController.camera.visibleBounds,
-                        ),
+                        onChanged: _toggleFauna,
                       ),
                     ),
                     if (controller.isLoading.value)
